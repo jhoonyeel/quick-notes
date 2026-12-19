@@ -18,7 +18,7 @@
       box-shadow: 0 3px 14px #0003; overflow: hidden;
       font: 14px/1.4 system-ui, sans-serif;
     }
-    .note-container.wide { width: 360px; }
+    .note-container.wide { width: 400px; }
     .note-container.tall { height: min(90vh, calc(100vh - 16px)); }
     .controls { position: absolute; top: 5px; right: 6px; display: flex; gap: 2px; }
     button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 5px;
@@ -69,6 +69,41 @@
       document.documentElement.append(host);
     }
   }).observe(document.documentElement, { childList: true });
+
+  let previousFocus = null;
+  let pageComposing = false;
+  document.addEventListener('compositionstart', () => { pageComposing = true; }, true);
+  document.addEventListener('compositionend', () => { pageComposing = false; }, true);
+  document.addEventListener('focusin', event => {
+    if (event.target === host && event.relatedTarget && event.relatedTarget !== host) {
+      previousFocus = event.relatedTarget;
+    }
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.code !== 'KeyN' || event.repeat || event.isComposing || pageComposing) return;
+    if (note.disabled || container.getClientRects().length === 0) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (document.activeElement === host) {
+      if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+        if (document.activeElement === host) shadow.activeElement?.blur();
+      } else {
+        shadow.activeElement?.blur();
+      }
+      return;
+    }
+    previousFocus = document.activeElement;
+    const start = note.selectionStart;
+    const end = note.selectionEnd;
+    const direction = note.selectionDirection;
+    const scrollTop = note.scrollTop;
+    note.focus({ preventScroll: true });
+    note.setSelectionRange(start, end, direction);
+    note.scrollTop = scrollTop;
+  }, true);
 
   let composing = false;
   let initializing = true;
