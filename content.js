@@ -38,7 +38,7 @@
       textarea::placeholder { color: #aaa; }
       .status:not(:empty) { color: #ff9b91; }
     }
-    @media (max-width: 1279px) { .note-container { display: none; } }
+    @media (width < 1536px) { .note-container { display: none; } }
   `;
   const container = document.createElement('div');
   container.className = 'note-container';
