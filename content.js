@@ -15,7 +15,7 @@
       display: flex; flex-direction: column;
       border: 1px solid #d1d5db; border-radius: 10px;
       background: #fff; color: #202124;
-      box-shadow: 0 3px 14px #0003; overflow: hidden;
+      box-shadow: 0 1px 4px #0000000f; overflow: hidden;
       font: 14px/1.4 system-ui, sans-serif;
     }
     .note-container.wide { width: 400px; }
@@ -34,7 +34,7 @@
     textarea::placeholder { color: #777; }
     .status:not(:empty) { padding: 0 12px 8px; color: #b42318; font-size: 12px; }
     @media (prefers-color-scheme: dark) {
-      .note-container { border-color: #555b65; background: #25282e; color: #f1f3f4; }
+      .note-container { border-color: #555b65; background: #25282e; color: #f1f3f4; box-shadow: 0 1px 4px #00000033; }
       textarea::placeholder { color: #aaa; }
       .status:not(:empty) { color: #ff9b91; }
     }
@@ -111,7 +111,7 @@
   let revision = 0;
   const writer = crypto.randomUUID();
 
-  let widthExpanded = false;
+  let widthExpanded = true;
   let heightExpanded = false;
   let widthChanged = false;
   let heightChanged = false;
@@ -149,7 +149,7 @@
   });
   renderSizes();
   chrome.storage.local.get(['widthExpanded', 'heightExpanded']).then(settings => {
-    if (!widthChanged) widthExpanded = settings.widthExpanded === true;
+    if (!widthChanged) widthExpanded = settings.widthExpanded !== false;
     if (!heightChanged) heightExpanded = settings.heightExpanded === true;
     renderSizes();
   }).catch(() => { status.textContent = '크기 설정을 불러오지 못했습니다.'; });
