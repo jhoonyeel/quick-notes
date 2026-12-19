@@ -9,17 +9,25 @@
   style.textContent = `
     :host { all: initial; color-scheme: light dark; }
     .note-container {
-      position: fixed; z-index: 2147483647; right: 16px; bottom: 16px;
-      width: 240px; max-width: calc(100vw - 32px);
+      position: fixed; z-index: 2147483647; right: 24px; bottom: 16px;
+      width: 260px; height: 45vh; max-width: calc(100vw - 48px);
+      box-sizing: border-box;
       display: flex; flex-direction: column;
       border: 1px solid #d1d5db; border-radius: 10px;
       background: #fff; color: #202124;
       box-shadow: 0 3px 14px #0003; overflow: hidden;
       font: 14px/1.4 system-ui, sans-serif;
     }
+    .note-container.wide { width: 360px; }
+    .note-container.tall { height: min(90vh, calc(100vh - 16px)); }
+    .controls { position: absolute; top: 5px; right: 6px; display: flex; gap: 2px; }
+    button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 5px;
+      background: transparent; color: inherit; cursor: pointer; font: 18px/1 system-ui, sans-serif; }
+    button:hover, button:focus-visible { background: #8883; }
+    button:focus-visible { outline: 2px solid currentColor; }
     textarea {
-      box-sizing: border-box; display: block; width: 100%; min-height: 60px;
-      max-height: min(40vh, 320px); padding: 10px 12px; border: 0; outline: 0;
+      box-sizing: border-box; display: block; width: 100%; flex: 1; min-height: 0;
+      padding: 38px 12px 10px; border: 0; outline: 0;
       resize: none; overflow-y: auto; background: transparent; color: inherit;
       font: inherit; line-height: inherit;
     }
@@ -34,6 +42,14 @@
   `;
   const container = document.createElement('div');
   container.className = 'note-container';
+  const controls = document.createElement('div');
+  controls.className = 'controls';
+  const widthButton = document.createElement('button');
+  const heightButton = document.createElement('button');
+  widthButton.type = heightButton.type = 'button';
+  widthButton.textContent = '↔';
+  heightButton.textContent = '↕';
+  controls.append(widthButton, heightButton);
   const note = document.createElement('textarea');
   note.setAttribute('aria-label', 'Quick Notes');
   note.placeholder = '여기에 메모하세요…';
@@ -43,7 +59,7 @@
   status.className = 'status';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  container.append(note, status);
+  container.append(controls, note, status);
   shadow.append(style, container);
   document.documentElement.append(host);
 
@@ -60,10 +76,48 @@
   let revision = 0;
   const writer = crypto.randomUUID();
 
-  function resize() {
-    note.style.height = '0px';
-    note.style.height = `${note.scrollHeight}px`;
+  let widthExpanded = false;
+  let heightExpanded = false;
+  let widthChanged = false;
+  let heightChanged = false;
+
+  function renderSizes() {
+    container.classList.toggle('wide', widthExpanded);
+    container.classList.toggle('tall', heightExpanded);
+    const widthLabel = widthExpanded ? '가로 크기 줄이기' : '가로 크기 늘리기';
+    const heightLabel = heightExpanded ? '세로 크기 줄이기' : '세로 크기 늘리기';
+    widthButton.title = widthLabel;
+    widthButton.setAttribute('aria-label', widthLabel);
+    widthButton.setAttribute('aria-pressed', String(widthExpanded));
+    heightButton.title = heightLabel;
+    heightButton.setAttribute('aria-label', heightLabel);
+    heightButton.setAttribute('aria-pressed', String(heightExpanded));
   }
+
+  // Keep the text selection and IME focus when using a pointer on a control.
+  controls.addEventListener('mousedown', event => event.preventDefault());
+  widthButton.addEventListener('click', () => {
+    widthChanged = true;
+    widthExpanded = !widthExpanded;
+    renderSizes();
+    chrome.storage.local.set({ widthExpanded }).catch(() => {
+      status.textContent = '크기 설정을 저장하지 못했습니다.';
+    });
+  });
+  heightButton.addEventListener('click', () => {
+    heightChanged = true;
+    heightExpanded = !heightExpanded;
+    renderSizes();
+    chrome.storage.local.set({ heightExpanded }).catch(() => {
+      status.textContent = '크기 설정을 저장하지 못했습니다.';
+    });
+  });
+  renderSizes();
+  chrome.storage.local.get(['widthExpanded', 'heightExpanded']).then(settings => {
+    if (!widthChanged) widthExpanded = settings.widthExpanded === true;
+    if (!heightChanged) heightExpanded = settings.heightExpanded === true;
+    renderSizes();
+  }).catch(() => { status.textContent = '크기 설정을 불러오지 못했습니다.'; });
 
   function applyRemote(value) {
     if (value === note.value) return;
@@ -71,7 +125,6 @@
     const end = note.selectionEnd;
     note.value = value;
     note.setSelectionRange(Math.min(start, value.length), Math.min(end, value.length));
-    resize();
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -94,15 +147,13 @@
   }
 
   note.addEventListener('compositionstart', () => { composing = true; });
-  note.addEventListener('compositionend', () => { composing = false; resize(); save(); });
-  note.addEventListener('input', () => { resize(); save(); });
-  window.addEventListener('resize', resize);
+  note.addEventListener('compositionend', () => { composing = false; save(); });
+  note.addEventListener('input', () => { save(); });
 
   chrome.storage.local.get('note').then(({ note: value }) => {
     initializing = false;
     note.value = initialChange ?? (typeof value === 'string' ? value : (value?.text ?? ''));
     note.disabled = false;
-    resize();
   }).catch(() => {
     status.textContent = '메모를 불러오지 못했습니다. 페이지를 새로고침하세요.';
   });
