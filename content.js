@@ -63,6 +63,12 @@
   shadow.append(style, container);
   document.documentElement.append(host);
 
+  // Keep page-level keyboard and input handlers from interfering with the note.
+  // Propagation is stopped without cancelling the textarea's native input.
+  for (const type of ['keydown', 'keyup', 'beforeinput', 'input']) {
+    shadow.addEventListener(type, event => event.stopPropagation());
+  }
+
   // The host is outside the app root, but restore it if the page removes it.
   new MutationObserver(() => {
     if (!host.isConnected && !document.getElementById(hostId)) {
@@ -81,7 +87,8 @@
   }, true);
   document.addEventListener('keydown', event => {
     if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        event.code !== 'KeyN' || event.repeat || event.isComposing || pageComposing) return;
+        event.code !== 'KeyN' || event.key.toLowerCase() !== 'n' ||
+        event.getModifierState('AltGraph') || event.repeat || event.isComposing || pageComposing) return;
     if (note.disabled || container.getClientRects().length === 0) return;
 
     event.preventDefault();
