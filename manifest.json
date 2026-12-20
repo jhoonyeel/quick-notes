@@ -1,13 +1,31 @@
 {
   "manifest_version": 3,
   "name": "Quick Notes",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "A floating note for ChatGPT.",
   "minimum_chrome_version": "116",
-  "permissions": ["storage"],
-  "content_scripts": [{
-    "matches": ["https://chatgpt.com/*"],
-    "js": ["content.js"],
-    "run_at": "document_idle"
-  }]
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "note.html"
+      ],
+      "matches": [
+        "https://chatgpt.com/*"
+      ]
+    }
+  ]
 }
