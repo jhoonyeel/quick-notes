@@ -1,9 +1,11 @@
+import { FOCUS_NOTE, NOTE_PAGE, RESTORE_FOCUS, isFocusShortcut, shouldIgnoreShortcut } from './shared';
+
 (() => {
-  const hostId = 'quick-notes-floating-host';
-  if (document.getElementById(hostId)) return;
+  const HOST_ID = 'quick-notes-floating-host';
+  if (document.getElementById(HOST_ID)) return;
 
   const host = document.createElement('div');
-  host.id = hostId;
+  host.id = HOST_ID;
   const shadow = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
   style.textContent = `
@@ -16,16 +18,16 @@
     @media (width < 1536px) { iframe { display: none; } }
   `;
   const frame = document.createElement('iframe');
-  frame.src = chrome.runtime.getURL('note.html');
+  frame.src = chrome.runtime.getURL(NOTE_PAGE);
   frame.title = 'Quick Notes';
   const extensionOrigin = chrome.runtime.getURL('').replace(/\/$/, '');
   shadow.append(style, frame);
   document.documentElement.append(host);
   new MutationObserver(() => {
-    if (!host.isConnected && !document.getElementById(hostId)) document.documentElement.append(host);
+    if (!host.isConnected && !document.getElementById(HOST_ID)) document.documentElement.append(host);
   }).observe(document.documentElement, { childList: true });
 
-  function updateSizes(settings) {
+  function updateSizes(settings: { widthExpanded: boolean; heightExpanded: boolean }) {
     frame.classList.toggle('wide', settings.widthExpanded !== false);
     frame.classList.toggle('tall', settings.heightExpanded === true);
   }
@@ -46,29 +48,27 @@
   });
   updateSizes({ widthExpanded, heightExpanded });
 
-  let previousFocus = null;
+  let previousFocus: HTMLElement | null = null;
   let pageComposing = false;
   document.addEventListener('compositionstart', () => { pageComposing = true; }, true);
   document.addEventListener('compositionend', () => { pageComposing = false; }, true);
-  document.addEventListener('focusin', event => {
-    if (event.target === host && event.relatedTarget instanceof HTMLElement) previousFocus = event.relatedTarget;
-    else if (event.target !== host && event.target instanceof HTMLElement) previousFocus = event.target;
+  document.addEventListener('focusin', e => {
+    if (e.target === host && e.relatedTarget instanceof HTMLElement) previousFocus = e.relatedTarget;
+    else if (e.target !== host && e.target instanceof HTMLElement) previousFocus = e.target;
   }, true);
-  document.addEventListener('keydown', event => {
-    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        event.code !== 'KeyN' || event.key.toLowerCase() !== 'n' ||
-        event.getModifierState('AltGraph') || event.repeat || event.isComposing || pageComposing ||
+  document.addEventListener('keydown', e => {
+    if (!isFocusShortcut(e) || shouldIgnoreShortcut(e, pageComposing) ||
         frame.getClientRects().length === 0) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    e.preventDefault();
+    e.stopImmediatePropagation();
     if (document.activeElement instanceof HTMLElement && document.activeElement !== host) {
       previousFocus = document.activeElement;
     }
-    frame.contentWindow.postMessage({ type: 'quick-notes-focus' }, extensionOrigin);
+    frame.contentWindow?.postMessage({ type: FOCUS_NOTE }, extensionOrigin);
   }, true);
-  window.addEventListener('message', event => {
-    if (event.source !== frame.contentWindow || event.origin !== extensionOrigin ||
-        event.data?.type !== 'quick-notes-restore') return;
+  window.addEventListener('message', e => {
+    if (e.source !== frame.contentWindow || e.origin !== extensionOrigin ||
+        e.data?.type !== RESTORE_FOCUS) return;
     if (previousFocus?.isConnected && typeof previousFocus.focus === 'function') {
       previousFocus.focus({ preventScroll: true });
     }

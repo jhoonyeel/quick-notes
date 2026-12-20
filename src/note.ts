@@ -1,18 +1,31 @@
-const note = document.querySelector('textarea');
-const status = document.querySelector('#status');
-const controls = document.querySelector('.controls');
-const widthButton = document.querySelector('#width');
-const heightButton = document.querySelector('#height');
-const parentOrigin = 'https://chatgpt.com';
+import { CHATGPT_ORIGIN, FOCUS_NOTE, RESTORE_FOCUS, isFocusShortcut, shouldIgnoreShortcut } from './shared';
+
+const note = document.querySelector<HTMLTextAreaElement>('textarea')!;
+const status = document.querySelector<HTMLElement>('#status')!;
+const controls = document.querySelector<HTMLElement>('.controls')!;
+const widthButton = document.querySelector<HTMLButtonElement>('#width')!;
+const heightButton = document.querySelector<HTMLButtonElement>('#height')!;
 let composing = false;
 let initializing = true;
-let initialChange;
+let initialChange: string | undefined;
 let revision = 0;
 const writer = crypto.randomUUID();
 let widthExpanded = true;
 let heightExpanded = false;
 let widthChanged = false;
 let heightChanged = false;
+
+type NoteRecord = { text: string; writer?: string };
+
+function isNoteRecord(value: unknown): value is NoteRecord {
+  return typeof value === 'object' && value !== null &&
+    'text' in value && typeof value.text === 'string';
+}
+
+function readNote(value: unknown): string {
+  if (typeof value === 'string') return value;
+  return isNoteRecord(value) ? value.text : '';
+}
 
 function renderSizes() {
   const widthLabel = widthExpanded ? '가로 크기 줄이기' : '가로 크기 늘리기';
@@ -24,7 +37,7 @@ function renderSizes() {
   heightButton.setAttribute('aria-label', heightLabel);
   heightButton.setAttribute('aria-pressed', String(heightExpanded));
 }
-controls.addEventListener('mousedown', event => event.preventDefault());
+controls.addEventListener('mousedown', e => e.preventDefault());
 widthButton.addEventListener('click', () => {
   widthChanged = true;
   widthExpanded = !widthExpanded;
@@ -50,8 +63,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.widthExpanded || changes.heightExpanded) renderSizes();
   if (!changes.note) return;
   const record = changes.note.newValue;
-  if (record?.writer === writer) return;
-  const value = typeof record === 'string' ? record : (record?.text ?? '');
+  if (isNoteRecord(record) && record.writer === writer) return;
+  const value = readNote(record);
   if (initializing) initialChange = value;
   else if (!composing && value !== note.value) {
     const start = note.selectionStart;
@@ -74,21 +87,19 @@ note.addEventListener('compositionend', () => { composing = false; save(); });
 note.addEventListener('input', () => { save(); });
 chrome.storage.local.get('note').then(({ note: value }) => {
   initializing = false;
-  note.value = initialChange ?? (typeof value === 'string' ? value : (value?.text ?? ''));
+  note.value = initialChange ?? readNote(value);
   note.disabled = false;
 }).catch(() => { status.textContent = '메모를 불러오지 못했습니다. 페이지를 새로고침하세요.'; });
 
-window.addEventListener('message', event => {
-  if (event.source !== window.parent || event.origin !== parentOrigin || event.data?.type !== 'quick-notes-focus' || note.disabled) return;
+window.addEventListener('message', e => {
+  if (e.source !== window.parent || e.origin !== CHATGPT_ORIGIN || e.data?.type !== FOCUS_NOTE || note.disabled) return;
   note.focus({ preventScroll: true });
   note.setSelectionRange(note.value.length, note.value.length);
   note.scrollTop = note.scrollHeight;
 });
-document.addEventListener('keydown', event => {
-  if (event.repeat || event.isComposing || composing) return;
-  const shortcut = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
-    event.code === 'KeyN' && event.key.toLowerCase() === 'n' && !event.getModifierState('AltGraph');
-  if (!shortcut && !(event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)) return;
-  event.preventDefault();
-  window.parent.postMessage({ type: 'quick-notes-restore' }, parentOrigin);
+document.addEventListener('keydown', e => {
+  if (shouldIgnoreShortcut(e, composing)) return;
+  if (!isFocusShortcut(e)) return;
+  e.preventDefault();
+  window.parent.postMessage({ type: RESTORE_FOCUS }, CHATGPT_ORIGIN);
 });
