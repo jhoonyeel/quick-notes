@@ -1,4 +1,4 @@
-import { FOCUS_NOTE, NOTE_PAGE, RESTORE_FOCUS, isFocusShortcut, shouldIgnoreShortcut } from './shared';
+import { FOCUS_NOTE, NOTE_PAGE, RESTORE_FOCUS, SET_COLLAPSED, isFocusShortcut, shouldIgnoreShortcut } from './shared';
 
 (() => {
   const HOST_ID = 'quick-notes-floating-host';
@@ -15,6 +15,7 @@ import { FOCUS_NOTE, NOTE_PAGE, RESTORE_FOCUS, isFocusShortcut, shouldIgnoreShor
       border: 0; background: transparent; color-scheme: light dark; }
     iframe.wide { width: 400px; }
     iframe.tall { height: min(90vh, calc(100vh - 16px)); }
+    iframe.collapsed { width: 40px; height: 40px; }
     @media (width < 1536px) { iframe { display: none; } }
   `;
   const frame = document.createElement('iframe');
@@ -67,8 +68,12 @@ import { FOCUS_NOTE, NOTE_PAGE, RESTORE_FOCUS, isFocusShortcut, shouldIgnoreShor
     frame.contentWindow?.postMessage({ type: FOCUS_NOTE }, extensionOrigin);
   }, true);
   window.addEventListener('message', e => {
-    if (e.source !== frame.contentWindow || e.origin !== extensionOrigin ||
-        e.data?.type !== RESTORE_FOCUS) return;
+    if (e.source !== frame.contentWindow || e.origin !== extensionOrigin) return;
+    if (e.data?.type === SET_COLLAPSED && typeof e.data.collapsed === 'boolean') {
+      frame.classList.toggle('collapsed', e.data.collapsed);
+      return;
+    }
+    if (e.data?.type !== RESTORE_FOCUS) return;
     if (previousFocus?.isConnected && typeof previousFocus.focus === 'function') {
       previousFocus.focus({ preventScroll: true });
     }

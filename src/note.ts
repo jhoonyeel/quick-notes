@@ -1,10 +1,12 @@
-import { CHATGPT_ORIGIN, FOCUS_NOTE, RESTORE_FOCUS, isFocusShortcut, shouldIgnoreShortcut } from './shared';
+import { CHATGPT_ORIGIN, FOCUS_NOTE, RESTORE_FOCUS, SET_COLLAPSED, isFocusShortcut, shouldIgnoreShortcut } from './shared';
 
 const note = document.querySelector<HTMLTextAreaElement>('textarea')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const controls = document.querySelector<HTMLElement>('.controls')!;
+const collapseButton = document.querySelector<HTMLButtonElement>('#collapse')!;
 const widthButton = document.querySelector<HTMLButtonElement>('#width')!;
 const heightButton = document.querySelector<HTMLButtonElement>('#height')!;
+let collapsed = false;
 let composing = false;
 let initializing = true;
 let initialChange: string | undefined;
@@ -37,6 +39,31 @@ function renderSizes() {
   heightButton.setAttribute('aria-label', heightLabel);
   heightButton.setAttribute('aria-pressed', String(heightExpanded));
 }
+function setCollapsed(value: boolean) {
+  collapsed = value;
+  document.body.classList.toggle('collapsed', collapsed);
+  const label = collapsed ? '메모 펼치기' : '메모 접기';
+  collapseButton.setAttribute('aria-label', label);
+  collapseButton.title = label;
+  collapseButton.textContent = collapsed ? '✎' : '−';
+  window.parent.postMessage({ type: SET_COLLAPSED, collapsed }, CHATGPT_ORIGIN);
+}
+
+function focusNote() {
+  if (note.disabled) return;
+  if (collapsed) setCollapsed(false);
+  note.focus({ preventScroll: true });
+  note.setSelectionRange(note.value.length, note.value.length);
+  note.scrollTop = note.scrollHeight;
+}
+
+collapseButton.addEventListener('click', () => {
+  if (collapsed) focusNote();
+  else {
+    setCollapsed(true);
+    collapseButton.focus({ preventScroll: true });
+  }
+});
 controls.addEventListener('mousedown', e => e.preventDefault());
 widthButton.addEventListener('click', () => {
   widthChanged = true;
@@ -93,13 +120,12 @@ chrome.storage.local.get('note').then(({ note: value }) => {
 
 window.addEventListener('message', e => {
   if (e.source !== window.parent || e.origin !== CHATGPT_ORIGIN || e.data?.type !== FOCUS_NOTE || note.disabled) return;
-  note.focus({ preventScroll: true });
-  note.setSelectionRange(note.value.length, note.value.length);
-  note.scrollTop = note.scrollHeight;
+  focusNote();
 });
 document.addEventListener('keydown', e => {
   if (shouldIgnoreShortcut(e, composing)) return;
   if (!isFocusShortcut(e)) return;
   e.preventDefault();
-  window.parent.postMessage({ type: RESTORE_FOCUS }, CHATGPT_ORIGIN);
+  if (collapsed) focusNote();
+  else window.parent.postMessage({ type: RESTORE_FOCUS }, CHATGPT_ORIGIN);
 });

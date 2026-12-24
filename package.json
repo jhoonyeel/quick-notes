@@ -1,6 +1,6 @@
 {
   "name": "quick-notes",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",

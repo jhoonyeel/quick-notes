@@ -12,6 +12,9 @@ button:focus-visible { outline: 2px solid currentColor; }
 textarea { display: block; width: 100%; flex: 1; min-height: 0; padding: 38px 12px 10px;
   border: 0; outline: 0; resize: none; overflow-y: auto; background: transparent;
   color: inherit; font: inherit; line-height: inherit; }
+body.collapsed .controls { inset: 0; justify-content: center; align-items: center; }
+body.collapsed #width, body.collapsed #height, body.collapsed textarea, body.collapsed #status { display: none; }
+body.collapsed #collapse { width: 100%; height: 100%; }
 textarea::placeholder { color: #777; }
 #status:not(:empty) { padding: 0 12px 8px; color: #b42318; font-size: 12px; }
 @media (prefers-color-scheme: dark) {
