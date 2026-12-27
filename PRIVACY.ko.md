@@ -1,6 +1,6 @@
-🌐 [English](PRIVACY.md) | 한국어
-
 # Quick Notes 개인정보처리방침
+
+[English](PRIVACY.en.md) | 한국어
 
 시행일: 2026년 12월 27일
 

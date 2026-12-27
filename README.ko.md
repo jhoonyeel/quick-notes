@@ -1,6 +1,6 @@
-🌐 [English](README.md) | 한국어
-
 # Quick Notes
+
+[English](README.en.md) | 한국어
 
 Quick Notes v2.8은 ChatGPT를 사용하는 동안 짧은 생각을 기록하는 개인용 Chrome 확장 프로그램입니다. `https://chatgpt.com` 페이지의 우측 하단에 메모를 표시하며, 여러 ChatGPT 탭에서 하나의 메모를 공유합니다.
 
@@ -27,7 +27,7 @@ Chrome 116 이상이 필요합니다.
 
 ## 저장과 개인정보
 
-[개인정보처리방침](PRIVACY.md)
+[개인정보처리방침](PRIVACY.ko.md)
 
 메모와 크기 설정은 `chrome.storage.local`에 저장됩니다. 입력 문자열은 별도 필터링 없이 저장하며, 이전 V1의 `note` 키에 저장된 문자열과 `{ text, writer }` 형식도 읽습니다. 같은 메모를 여러 탭에서 동시에 수정하면 자동 병합하지 않으며 변경 사항이 서로 덮어써질 수 있습니다.
 
