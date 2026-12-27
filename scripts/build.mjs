@@ -12,3 +12,5 @@ await build({
   outdir: output,
 });
 await Promise.all(['manifest.json', 'note.html', 'note.css'].map(file => copyFile(file, `${output}/${file}`)));
+
+await copyFile('store-assets/icon-128.png', `${output}/icon-128.png`);
