@@ -1,6 +1,6 @@
-# Quick Notes
+🌐 English | [한국어](README.ko.md)
 
-**English** | [한국어](README.ko.md)
+# Quick Notes
 
 Quick Notes is a Chrome extension that adds a floating note to ChatGPT, so you can jot down ideas without leaving the conversation. It displays one shared note across your open ChatGPT tabs.
 

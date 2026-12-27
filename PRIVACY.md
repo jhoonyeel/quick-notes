@@ -1,6 +1,6 @@
-# Quick Notes Privacy Policy
+🌐 English | [한국어](PRIVACY.ko.md)
 
-**English** | [한국어](PRIVACY.ko.md)
+# Quick Notes Privacy Policy
 
 Effective date: December 27, 2026
 
