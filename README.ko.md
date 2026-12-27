@@ -1,6 +1,6 @@
 # Quick Notes
 
-[English](README.en.md) | 한국어
+[English](README.md) | 한국어
 
 Quick Notes v2.8은 ChatGPT를 사용하는 동안 짧은 생각을 기록하는 개인용 Chrome 확장 프로그램입니다. `https://chatgpt.com` 페이지의 우측 하단에 메모를 표시하며, 여러 ChatGPT 탭에서 하나의 메모를 공유합니다.
 
