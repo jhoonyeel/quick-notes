@@ -1,50 +1,61 @@
 # Quick Notes
 
-Quick Notes v2.8은 ChatGPT를 사용하는 동안 짧은 생각을 기록하는 개인용 Chrome 확장 프로그램입니다. `https://chatgpt.com` 페이지의 우측 하단에 메모를 표시하며, 여러 ChatGPT 탭에서 하나의 메모를 공유합니다.
+**English** | [한국어](README.ko.md)
 
-## 설치 및 업데이트
+Quick Notes is a Chrome extension that adds a floating note to ChatGPT, so you can jot down ideas without leaving the conversation. It displays one shared note across your open ChatGPT tabs.
 
-Chrome 116 이상이 필요합니다.
+## Features
 
-1. `chrome://extensions`를 열고 **개발자 모드**를 켭니다.
-2. 먼저 아래 개발 및 빌드 절차에 따라 `dist/`를 생성합니다. 처음 설치한다면 **압축해제된 확장 프로그램을 로드합니다**를 눌러 `dist/` 폴더를 선택합니다.
-3. 기존 설치를 업데이트한다면 `dist/` 안의 파일을 설치에 사용한 같은 폴더에 복사해 덮어쓰고 확장 프로그램의 **새로고침** 버튼을 누릅니다. 확장 프로그램을 제거하면 저장된 메모가 삭제될 수 있으므로 제거하지 마세요.
-4. 열려 있는 ChatGPT 탭을 새로고침합니다.
+- Write in a floating note at the bottom-right of `https://chatgpt.com`.
+- Automatically save your note locally and reflect changes across ChatGPT tabs.
+- Collapse the note or adjust its width and height.
+- Press `Alt+N` to focus the note or return to the previously focused element.
+- Follow your system's light or dark color scheme.
 
-확장 프로그램을 다른 폴더에서 새로 로드하면 별도의 설치로 취급되어 기존 메모가 공유되지 않을 수 있습니다.
+**Display requirement:** The note and shortcut are hidden when the viewport is narrower than 1536 CSS pixels. Browser zoom affects the viewport width measured in CSS pixels. The interface labels and placeholder are currently in Korean.
 
-## 사용 방법
+## Installation and updates
 
-- 텍스트 영역을 클릭해 메모를 작성합니다. 입력 내용은 자동으로 로컬 저장되며, 다른 ChatGPT 탭에도 변경 사항이 반영됩니다.
-- 우측 상단의 `−` 버튼으로 메모를 작은 아이콘으로 접고, 아이콘을 누르거나 `Alt + N`을 눌러 다시 펼칠 수 있습니다. 접힌 상태는 현재 탭에서만 유지되며 페이지를 새로고침하면 펼쳐집니다.
-- 우측 상단의 `↔` 버튼은 너비를 260px(SM)과 400px(LG) 사이에서 전환합니다. `↕` 버튼은 높이를 뷰포트의 45%(SM)와 90%(LG) 사이에서 전환합니다. 메모가 영역보다 길면 내부에서 스크롤합니다.
-- 가로와 세로 설정은 각각 저장됩니다. 저장된 설정이 없으면 LG 너비와 SM 높이를 사용합니다.
-- `Alt + N`을 누르면 메모에 포커스하고 커서를 내용 끝으로 옮깁니다. 메모에서 `Alt + N`을 다시 누르면 이전에 포커스한 요소로 돌아갑니다. 한글 IME 조합 중에는 전환 단축키를 처리하지 않습니다.
-- 뷰포트 너비가 **1536 CSS px 미만**이면 메모가 숨겨지고 포커스 단축키도 동작하지 않습니다. 다시 넓히면 저장된 메모와 크기 설정이 유지됩니다. 브라우저 배율에 따라 CSS px로 측정한 뷰포트 너비가 달라질 수 있습니다.
-- 시스템 Light/Dark Mode를 따릅니다. 넓은 화면에서도 ChatGPT의 레이아웃과 브라우저 배율에 따라 페이지 콘텐츠와 겹칠 수 있습니다.
+Chrome 116 or later is required.
 
-## 저장과 개인정보
+For development, build the extension using the steps below, open `chrome://extensions`, enable **Developer mode**, and load the `dist/` folder using **Load unpacked**. Refresh any open ChatGPT tabs.
 
-메모와 크기 설정은 `chrome.storage.local`에 저장됩니다. 입력 문자열은 별도 필터링 없이 저장하며, 이전 V1의 `note` 키에 저장된 문자열과 `{ text, writer }` 형식도 읽습니다. 같은 메모를 여러 탭에서 동시에 수정하면 자동 병합하지 않으며 변경 사항이 서로 덮어써질 수 있습니다.
+To update an existing unpacked installation, copy the contents of the new `dist/` into the same directory used for the existing installation, then reload the extension. Removing the extension may delete its stored note; loading from a different directory can create a separate installation that does not share the existing note.
 
-이 확장 프로그램은 외부 서버, API, 클라우드 동기화를 사용하지 않고 외부 네트워크 요청을 발생시키지 않습니다. ChatGPT의 대화 내용은 수집하거나 저장하지 않습니다. 메모는 확장 프로그램에서 별도로 암호화하지 않으므로 비밀번호나 복구 코드 같은 민감한 정보를 저장하지 마세요.
+## Using the note
 
-## 개발 및 빌드
+- Click the text area to edit your note. Changes are saved locally and reflected in other ChatGPT tabs.
+- Use `−` to collapse the note. Click the icon or press `Alt+N` to expand it. The collapsed state is specific to the current tab and resets on reload.
+- Use `↔` to switch between 260px and 400px widths, and `↕` to switch between heights of 45% and 90% of the viewport. Width and height settings are saved independently.
+- Press `Alt+N` to focus the note and move the cursor to the end. Press it again from the note to return to the previous focus. The shortcut is ignored during IME composition.
+- Depending on ChatGPT's layout and browser zoom, the note may overlap page content even on wide screens.
 
-수정할 때는 Node.js와 npm을 설치한 뒤 프로젝트 폴더에서 `npm ci`로 개발 의존성을 설치하고 `npm run build`를 실행합니다. 빌드는 타입 검사를 수행한 뒤 `dist/`를 새로 만들고 Chrome 실행에 필요한 다섯 파일만 생성합니다. `dist/`는 빌드 결과로 Git에 포함되지 않습니다. 소스를 변경한 뒤에는 다시 빌드해야 합니다. 기존 설치를 유지하려면 `dist/` 폴더 자체를 새로 로드하지 말고 그 안의 파일을 기존 설치 폴더에 덮어쓰세요.
+## Privacy
 
-## 프로젝트 구조
+Notes and size settings are stored in `chrome.storage.local`. The extension does not send them to an external server or provide cloud sync, and it does not collect or store ChatGPT conversations. The note is not separately encrypted by the extension; avoid entering passwords, recovery codes, or other sensitive information.
 
-- `manifest.json`: Manifest V3 설정. `storage` 권한을 사용하고, 콘텐츠 스크립트와 웹 접근 가능 리소스의 범위를 `https://chatgpt.com/*`으로 제한합니다.
-- `src/content.ts`, `src/note.ts`, `src/shared.ts`: TypeScript 소스와 공통 상수·단축키 판정 함수입니다.
-- `tsconfig.json`, `package.json`, `package-lock.json`: 타입 검사와 빌드 설정 및 개발 의존성입니다.
-- `note.html`, `note.css`: iframe 화면의 HTML과 스타일입니다.
-- `scripts/build.mjs`: 확장 프로그램에 필요한 파일을 `dist/`로 빌드합니다.
-- `dist/`: 빌드로 생성되는 확장 프로그램 폴더입니다. iframe과 페이지 사이의 메시지는 출처와 발신 창을 확인하며 메모 내용을 포함하지 않습니다.
+Changes made simultaneously in multiple tabs are not merged and may overwrite one another. See the [Privacy Policy](PRIVACY.md) for details.
 
-## 동작 확인
+## Development
 
-1. ChatGPT 탭에서 메모가 보이는지, 영문·숫자·특수문자·한글과 줄바꿈을 입력하고 복사·붙여넣기와 실행 취소를 할 수 있는지 확인합니다.
-2. 마우스와 `Alt + N`으로 메모에 진입하고, `Alt + N`으로 이전 위치에 돌아가는지 확인합니다. 한글 조합 중 `Esc`가 조합을 취소하는지도 확인합니다.
-3. 크기 버튼을 각각 전환하고 새로고침 후 설정이 유지되는지 확인합니다. 뷰포트를 1536px 아래로 줄였다가 다시 넓혀 표시 여부를 확인합니다.
-4. 두 ChatGPT 탭에서 메모를 수정하고, 새로고침과 브라우저 재시작 후에도 내용이 유지되는지 확인합니다. 다른 웹사이트에서는 메모가 표시되지 않아야 합니다.
+Install Node.js and npm, then run:
+
+```sh
+npm ci
+npm run build
+```
+
+The build type-checks the source and creates the unpacked extension in `dist/`, which is excluded from Git. Rebuild after changing the source.
+
+- `manifest.json`: Manifest V3 configuration and extension permissions.
+- `src/`: TypeScript sources for the floating note and shared logic.
+- `note.html`, `note.css`: Note interface and styles.
+- `scripts/build.mjs`: Builds the extension into `dist/`.
+- `store-assets/icon-128.png`: Extension and store icon.
+
+## Manual checks
+
+1. On ChatGPT, check text entry, multiline text, copy and paste, undo, and IME composition.
+2. Check focus navigation with the mouse and `Alt+N`, including restoring the previous focus.
+3. Change the note size and reload; verify that settings persist. Resize the viewport below and above 1536 CSS pixels.
+4. Edit the note in two ChatGPT tabs and check persistence after reloading and restarting the browser. Verify that the note does not appear on other sites.
